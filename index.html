@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VISUALIZER</title>
+  </head>
+  <body>
+    <canvas id="stage"></canvas>
+
+    <section id="start">
+      <div class="start-inner">
+        <p class="eyebrow">VSL/RT-07 · AUDIO-REACTIVE PROJECTION SYSTEM</p>
+        <h1>VISUALIZER</h1>
+        <p class="lead">Ses kaynağını seç. Kamerayı panelden açabilirsin.</p>
+        <div class="start-buttons">
+          <button data-src="demo">Demo ritim</button>
+          <button data-src="input">Mikrofon / Line-in</button>
+          <button data-src="file">Ses dosyası</button>
+        </div>
+        <p class="note">Flaş güvenli mod açık başlar: saniyede en fazla 3 tam ekran parlama. Panelden kapatılabilir.</p>
+        <p class="note">Kısayollar: <kbd>Tab</kbd> paneli gizler, <kbd>?</kbd> tüm kısayollar.</p>
+      </div>
+    </section>
+
+    <aside id="panel" hidden>
+      <header>
+        <strong>VISUALIZER</strong>
+        <span id="status">—</span>
+      </header>
+
+      <fieldset>
+        <legend>Ses</legend>
+        <label>Kaynak <select id="audioSrc"></select></label>
+        <input id="file" type="file" accept="audio/*" hidden />
+        <label>Hoparlör <input id="monitor" type="range" min="0" max="1" step="0.01" value="0.7" /></label>
+        <label>Hassasiyet <input id="trim" type="range" min="-12" max="24" step="1" value="0" /><output id="trimOut">0 dB</output></label>
+        <button id="tap">Tap tempo <kbd>K</kbd></button>
+        <canvas id="meters" width="600" height="150"></canvas>
+      </fieldset>
+
+      <fieldset>
+        <legend>Kamera</legend>
+        <label class="row"><input id="camOn" type="checkbox" /> Kamera <kbd>C</kbd></label>
+        <label>Cihaz <select id="camDev"></select></label>
+        <div class="checks">
+          <label class="row"><input id="seg" type="checkbox" checked /> Siluet</label>
+          <label class="row"><input id="hands" type="checkbox" checked /> El</label>
+          <label class="row"><input id="objects" type="checkbox" checked /> Nesne/kişi</label>
+          <label class="row"><input id="mirror" type="checkbox" checked /> Ayna</label>
+        </div>
+        <span id="camStatus" class="dim">kapalı</span>
+      </fieldset>
+
+      <fieldset>
+        <legend>Reji</legend>
+        <label class="row"><input id="auto" type="checkbox" checked /> Otomatik rejisör <kbd>L</kbd></label>
+        <div id="scenes" class="grid"></div>
+        <div class="buttons">
+          <button id="next">Sonraki <kbd>Space</kbd></button>
+          <button id="palette">Palet <kbd>P</kbd></button>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Modlar</legend>
+        <div class="checks">
+          <label class="row"><input id="hud" type="checkbox" checked /> HUD <kbd>H</kbd></label>
+          <label class="row"><input id="ascii" type="checkbox" /> ASCII <kbd>A</kbd></label>
+          <label class="row"><input id="dither" type="checkbox" /> Dither <kbd>D</kbd></label>
+          <label class="row"><input id="text" type="checkbox" /> Yazı <kbd>T</kbd></label>
+        </div>
+        <label>Glitch <kbd>G</kbd>
+          <select id="glitch">
+            <option value="0">Kapalı</option>
+            <option value="0.5">Düşük</option>
+            <option value="1" selected>Orta</option>
+            <option value="1.5">Yüksek</option>
+          </select>
+        </label>
+        <label>Feedback <kbd>F</kbd> <input id="feedback" type="range" min="0" max="1.15" step="0.05" value="1" /></label>
+        <label>Yoğunluk <kbd>[ ]</kbd> <input id="intensity" type="range" min="0.25" max="2" step="0.05" value="1" /></label>
+        <label>Kelimeler <textarea id="words" rows="2"></textarea></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Çıkış</legend>
+        <div class="buttons">
+          <button id="outWin">Çıkış penceresi</button>
+          <button id="fullscreen">Tam ekran</button>
+        </div>
+        <label>Çözünürlük
+          <select id="res">
+            <option value="auto" selected>Otomatik</option>
+            <option value="1">%100</option>
+            <option value="0.75">%75</option>
+            <option value="0.5">%50</option>
+          </select>
+        </label>
+        <label>Parçacık
+          <select id="count">
+            <option value="262144">262k</option>
+            <option value="524288" selected>524k</option>
+            <option value="1048576">1M</option>
+          </select>
+        </label>
+        <label>Parlaklık <input id="bright" type="range" min="0" max="1.2" step="0.01" value="1" /></label>
+        <label class="row"><input id="safe" type="checkbox" checked /> Flaş güvenli mod <kbd>S</kbd></label>
+        <button id="black" class="danger">Panik siyah <kbd>B</kbd></button>
+      </fieldset>
+      <canvas id="preview" width="320" height="180" hidden></canvas>
+    </aside>
+
+    <section id="help" hidden>
+      <h2>Kısayollar</h2>
+      <dl>
+        <dt>1–9, 0</dt><dd>İlk on sahne</dd>
+        <dt>-</dt><dd>ABYSS</dd>
+        <dt>O</dt><dd>CHOIR</dd>
+        <dt>R</dt><dd>GROOVE</dd>
+        <dt>N</dt><dd>NEIGHBORS</dd>
+        <dt>M</dt><dd>MARROW</dd>
+        <dt>U</dt><dd>POPUP</dd>
+        <dt>Z</dt><dd>ZOETROPE</dd>
+        <dt>I</dt><dd>IRIS</dd>
+        <dt>W</dt><dd>AIRHEAD</dd>
+        <dt>X</dt><dd>DOMINO</dd>
+        <dt>Y</dt><dd>YARN</dd>
+        <dt>J</dt><dd>JELLO</dd>
+        <dt>Q</dt><dd>RICOCHET</dd>
+        <dt>E</dt><dd>STARLINGS</dd>
+        <dt>.</dt><dd>PENROSE</dd>
+        <dt>,</dt><dd>UMBRA</dd>
+        <dt>; Ş</dt><dd>XRAY</dd>
+        <dt>= Ğ</dt><dd>CRASH</dd>
+        <dt>' Ü</dt><dd>VITRAY</dd>
+        <dt>Shift 1</dt><dd>EBRU</dd>
+        <dt>Shift 2</dt><dd>GLOBE</dd>
+        <dt>\ *</dt><dd>POPCORN</dd>
+        <dt>Shift 3</dt><dd>METRO</dd>
+        <dt>Shift 4</dt><dd>ZEN</dd>
+        <dt>Shift 5</dt><dd>BRICKS</dd>
+        <dt>Shift 6</dt><dd>CHALK</dd>
+        <dt>Shift 8</dt><dd>DONER</dd>
+        <dt>Shift 9</dt><dd>TRIBUN</dd>
+        <dt>Alt 1</dt><dd>LAUNDRY</dd>
+        <dt>Alt 2</dt><dd>AMPHORA</dd>
+        <dt>Alt 3</dt><dd>MATRYOSHKA</dd>
+        <dt>Alt 4</dt><dd>CARPET</dd>
+        <dt>Alt 5</dt><dd>CARDS</dd>
+        <dt>Alt 6</dt><dd>MUSEUM</dd>
+        <dt>Alt 7</dt><dd>PINBALL</dd>
+        <dt>Alt 8</dt><dd>SAILOR</dd>
+        <dt>Alt 9</dt><dd>MITOSIS</dd>
+        <dt>Alt 0</dt><dd>MOUTH</dd>
+        <dt>Space</dt><dd>Sonraki sahne</dd>
+        <dt>L</dt><dd>Rejisörü kilitle / aç</dd>
+        <dt>P</dt><dd>Sonraki palet</dd>
+        <dt>H</dt><dd>HUD</dd>
+        <dt>C</dt><dd>Kamera</dd>
+        <dt>G</dt><dd>Glitch yoğunluğu</dd>
+        <dt>F</dt><dd>Feedback döngüsü</dd>
+        <dt>A / D</dt><dd>ASCII / Dither</dd>
+        <dt>T</dt><dd>Kinetik yazı</dd>
+        <dt>[ ] / Ö Ç</dt><dd>Ses tepkisi yoğunluğu</dd>
+        <dt>K</dt><dd>Tap tempo</dd>
+        <dt>S</dt><dd>Flaş güvenli mod</dd>
+        <dt>B</dt><dd>Panik siyah</dd>
+        <dt>Tab</dt><dd>Paneli gizle</dd>
+        <dt>?</dt><dd>Bu liste</dd>
+      </dl>
+    </section>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
