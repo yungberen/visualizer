@@ -14,10 +14,12 @@ describe('metro map', () => {
   });
   it('nothing crosses the ride, and it stays above the paper', () => {
     const r = lines[0];
+    let near = Infinity; // one expect at the end: one per pair of points timed out on a busy machine
     for (let i = 0; i < r.n; i++) {
       expect(r.pos[i * 3 + 1]).toBeGreaterThan(0.8);
-      for (const l of lines.slice(1)) for (let j = 0; j < l.n; j++) expect(Math.hypot(r.pos[i * 3] - l.pos[j * 3], r.pos[i * 3 + 1] - l.pos[j * 3 + 1], r.pos[i * 3 + 2] - l.pos[j * 3 + 2])).toBeGreaterThan(0.95);
+      for (const l of lines.slice(1)) for (let j = 0; j < l.n; j++) near = Math.min(near, Math.hypot(r.pos[i * 3] - l.pos[j * 3], r.pos[i * 3 + 1] - l.pos[j * 3 + 1], r.pos[i * 3 + 2] - l.pos[j * 3 + 2]));
     }
+    expect(near).toBeGreaterThan(0.95);
   });
   it('every gate has a name, and most names have a place', () => {
     expect(stations.filter((s) => s.line === 0 && s.name).length).toBe(GATES);
